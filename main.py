@@ -1,35 +1,33 @@
-"""One-line excuse for being late: writes the line to the entry output."""
+"""The funniest one-line excuse for being late.
 
-import os
+Prints a single excuse, short enough to drop into a chat thread
+without any follow-up explanation.
+"""
 
-LINE = (
+EXCUSE = (
     "Running late: I held the door for one person and 23 followed "
     "like a conga line. I'm free now, six minutes away."
 )
 
-
-def output_path():
-    entry_out = os.environ.get("ENTRY_OUT")
-    if entry_out:
-        if os.path.isdir(entry_out):
-            return os.path.join(entry_out, "entry.txt")
-        return entry_out
-    makefun_out = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if makefun_out and os.path.isdir(makefun_out):
-        return os.path.join(makefun_out, "entry.txt")
-    if os.path.isdir("/output"):
-        return "/output/entry.txt"
-    return os.path.join(os.getcwd(), "entry.txt")
+MIN_LENGTH = 1
+MAX_LENGTH = 140
 
 
-def main():
-    assert 1 <= len(LINE) <= 140 and LINE.strip(), "line must fit the 1-140 gate"
-    path = output_path()
-    parent = os.path.dirname(os.path.abspath(path))
-    os.makedirs(parent, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(LINE + "\n")
-    print(LINE)
+def build_excuse() -> str:
+    """Return the excuse after a basic sanity check on its length."""
+    line = EXCUSE.strip()
+    if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
+        raise ValueError(f"excuse must be {MIN_LENGTH}-{MAX_LENGTH} chars")
+    if "\n" in line:
+        raise ValueError("excuse must be a single line")
+    if "  " in line:
+        raise ValueError("excuse must not contain double spaces")
+    assert line.endswith("."), "excuse should end with a full stop"
+    return line
+
+
+def main() -> None:
+    print(build_excuse())
 
 
 if __name__ == "__main__":
